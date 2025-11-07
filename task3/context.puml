@@ -1,0 +1,23 @@
+@startuml
+!include ../C4/C4_Context.puml
+Person(new_customer, "New Customer")
+Person(customer, "Customer")
+
+
+System_Boundary(system_bank, "Bank standart") {
+    System(site, "Bank_site", $descr="Provides a user interface")
+    System(ib, "Internet bank", $descr="Account operations")
+    System(callcenter, "Call center", $descr="Contact with user via phone")
+}
+
+System_Ext(telecom, telecom_op)
+
+Rel(new_customer, site, "Leave personal data", "https")
+Rel(site, callcenter, "Client info", "https")
+Rel(callcenter, new_customer, "Additional info", "call")
+
+Rel(customer, ib, "Open deposit", "https")
+Rel(ib, telecom, "SMS approve", "https")
+Rel(telecom, customer, "SMS approve", "https")
+
+@enduml

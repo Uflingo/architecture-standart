@@ -1,0 +1,39 @@
+@startuml
+!include ../C4/C4_Container.puml
+
+Person(customer, "Customer")
+
+System_Boundary(system_bank, "Bank standart") {
+    Container(ib, "Internet bank", $descr="Account operations", "ASP.NET MVC 4.5")
+    Container(ib_deposit, "Internet bank deposit microservice", $descr="Operations with deposits", "ASP.NET MVC 4.5")
+    Container(ib_proxy, "Internet bank proxy", $descr="Account operations", "ASP.NET MVC 4.5")
+    ContainerDb(ib_db, "Internet bank DB", $descr="DB for internet bank", "MS SQL")
+    Container(abs, "Bank_abs", $descr="Stores bank info")
+    ContainerDb(abs_db, "ABS Database", $descr="ABS for all banking operations", "Oracle")
+    Person(deposit, "Deposit backoffice")
+    Person(credit, "Credit backoffice")
+}
+
+System_Ext(telecom, telecom_op)
+
+Rel(ib_proxy, ib_deposit, "Create new deposit operations", "https")
+Rel(ib_proxy, ib, "Get account info", "https")
+
+
+Rel(credit, abs, "Put deposit percents", "https")
+Rel(abs, ib_deposit, "Send new deposit percents", "https")
+Rel(deposit, abs, "Get deposit percents", "https")
+Rel(ib, ib_db, "Get user info", "sql")
+Rel(ib_deposit, ib_db, "Get info about deposit percents / put approved deposit requests", "sql")
+Rel(abs, abs_db, "Stores banking info", "sql")
+
+Rel(customer, ib_proxy, "Open deposit", "https")
+Rel(ib_deposit, telecom, "SMS approve", "https")
+
+Rel(deposit, ib_deposit, "Get approved operations", "https")
+Rel(telecom, customer, "SMS approve", "https")
+Rel(abs, telecom, "SMS approve", "https")
+Rel(telecom, customer, "Deposit opened", "sms")
+
+
+@enduml

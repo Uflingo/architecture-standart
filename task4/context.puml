@@ -1,0 +1,18 @@
+@startuml
+!include ../C4/C4_Context.puml
+Person(customer, "Customer")
+
+System_Boundary(system_bank, "Bank standart") {
+    System(ib, "Internet bank", $descr="Account operations")
+    System(callcenter, "Call center", $descr="Contact with user via phone")
+}
+
+System_Ext(ext_callcenter, External callcenter)
+
+Rel(ib, callcenter, "Put deposit info", "https")
+Rel(customer, callcenter, "Get deposit info", "call")
+
+Rel(customer, ext_callcenter, "Get deposit info", "call")
+Rel(ext_callcenter, ib, "Get deposit info", "https")
+
+@enduml

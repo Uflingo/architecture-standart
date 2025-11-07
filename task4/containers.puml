@@ -1,0 +1,37 @@
+@startuml
+!include ../C4/C4_Container.puml
+
+Person(customer, "Customer")
+
+System_Boundary(system_bank, "Bank standart") {
+    Container(ib_deposit, "Internet bank deposit microservice", $descr="Operations with deposits", "ASP.NET MVC 4.5")
+    Container(callcenter, "Bank call center service", $descr="Operations with deposits", "Java + Spring")
+    ContainerDb(callcenter_db, "Bank call center DB", $descr="DB for bank call center", "Postgres")
+
+    ContainerDb(ib_db, "Internet bank DB", $descr="DB for internet bank", "MS SQL")
+    Container(abs, "Bank_abs", $descr="Stores bank info")
+    ContainerDb(abs_db, "ABS Database", $descr="ABS for all banking operations", "Oracle")
+
+    Person(credit, "Credit backoffice")
+    Person(callcenter_operator, "Callcenter operator")
+}
+
+Container_Ext(ext_callcenter, External callcenter)
+
+
+Rel(credit, abs, "Put deposit percents", "https")
+Rel(abs, ib_deposit, "Send new deposit percents", "https")
+Rel(ib_deposit, ib_db, "Put/Get info about deposit percents", "sql")
+Rel(abs, abs_db, "Stores banking info", "sql")
+
+Rel(ib_deposit, callcenter, "Sent new deposit percents", "https")
+
+Rel(customer, callcenter_operator, "Get deposit info", "call")
+Rel(callcenter_operator, callcenter, "Get deposit info", "https")
+Rel(callcenter, callcenter_db, "Get deposit info for person", "sql")
+
+Rel(customer, ext_callcenter, "Get deposit info", "call")
+Rel(ext_callcenter, ib_deposit, "Get deposit info", "http")
+
+
+@enduml
